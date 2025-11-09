@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peringatan Keamanan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+        }
+
+        .warning-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
+        }
+
+        .warning-icon {
+            font-size: 80px;
+            color: #ff0000;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            color: #ff0000;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .warning-text {
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        .pin-container {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 20px;
+            text-align: center;
+            background-color: #333;
+            color: #fff;
+            border: 2px solid #ff0000;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            letter-spacing: 5px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #cc0000;
+        }
+
+        .timer {
+            font-size: 24px;
+            color: #ff9900;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .warning-footer {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        /* Mencegah akses ke elemen lain */
+        body *:not(.warning-container):not(.warning-container *) {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="warning-container">
+        <div class="warning-icon">⚠️</div>
+        <h1>PERINGATAN KEAMANAN</h1>
+        <div class="warning-text">
+            <p>Sistem Anda telah dikunci untuk melindungi data dari ancaman keamanan.</p>
+            <p>Untuk membuka kunci sistem, masukkan kode PIN yang telah diberikan kepada Anda.</p>
+            <p>Percobaan yang salah berulang kali dapat mengakibatkan kehilangan data permanen.</p>
+        </div>
+        
+        <div class="pin-container">
+            <input type="password" class="pin-input" id="pinInput" placeholder="Masukkan PIN" maxlength="6">
+            <button class="submit-btn" id="submitBtn">BUKA KUNCI SISTEM</button>
+        </div>
+        
+        <div class="timer" id="timer">
+            Waktu tersisa: <span id="timeLeft">59:59</span>
+        </div>
+        
+        <div class="warning-footer">
+            Hubungi administrator sistem jika Anda tidak memiliki kode PIN.
+        </div>
+    </div>
+
+    <script>
+        // Mencegah klik kanan, F12, Ctrl+Shift+I, dll.
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            // Blokir F12
+            if(e.key === 'F12') {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Blokir Ctrl+Shift+I
+            if(e.ctrlKey && e.shiftKey && e.key === 'I') {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Blokir Ctrl+Shift+J
+            if(e.ctrlKey && e.shiftKey && e.key === 'J') {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Blokir Ctrl+Shift+C
+            if(e.ctrlKey && e.shiftKey && e.key === 'C') {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Blokir Ctrl+U
+            if(e.ctrlKey && e.key === 'u') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Timer countdown
+        let timeLeft = 60 * 60; // 60 menit dalam detik
+        const timerElement = document.getElementById('timeLeft');
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft > 0) {
+                timeLeft--;
+            } else {
+                // Waktu habis - dalam ransomware asli, ini akan mengunci permanen atau menghapus data
+                document.querySelector('.warning-text').innerHTML = 
+                    '<p style="color:#ff0000">WAKTU HABIS! Data Anda telah dienkripsi permanen.</p>';
+                document.getElementById('pinInput').disabled = true;
+                document.getElementById('submitBtn').disabled = true;
+            }
+        }
+        
+        setInterval(updateTimer, 1000);
+        
+        // Validasi PIN
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            const pinInput = document.getElementById('pinInput');
+            const pin = pinInput.value;
+            
+            // PIN yang benar (untuk simulasi)
+            const correctPin = "123456";
+            
+            if (pin === correctPin) {
+                // Dalam simulasi ini, kita akan menampilkan pesan sukses
+                document.querySelector('.warning-container').innerHTML = `
+                    <div style="color:#00ff00; font-size: 80px; margin-bottom: 30px;">✓</div>
+                    <h1 style="color:#00ff00">SISTEM DIBUKA</h1>
+                    <div class="warning-text">
+                        <p>Sistem telah berhasil dibuka. Data Anda aman.</p>
+                        <p>Ini hanyalah simulasi untuk tujuan edukasi.</p>
+                        <p>Ransomware adalah ancaman keamanan yang serius.</p>
+                    </div>
+                    <button class="submit-btn" onclick="location.reload()" style="background-color:#00aa00">COBA LAGI</button>
+                `;
+            } else {
+                alert("PIN salah! Coba lagi.");
+                pinInput.value = "";
+                pinInput.focus();
+            }
+        });
+        
+        // Fokus ke input PIN saat halaman dimuat
+        document.getElementById('pinInput').focus();
+    </script>
+</body>
+</html>
